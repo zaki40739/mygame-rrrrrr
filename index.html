@@ -2,10 +2,25 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Perfect Pour</title>
-<meta name="claude:search" content="A one-button arcade game. Hold to pour a drink into a glass and let go exactly on the gold line. Five drinks, changing glasses and backgrounds, three hearts, combos, confetti and ranks. Similar to satisfying pouring and timing games.">
+<title>Perfect Pour - Free One-Tap Tea Pouring Game</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f3d3e">
+<meta name="description" content="Hold to pour and let go on the gold line. Perfect Pour is a free one-button arcade game with daily challenges, a global leaderboard and new drinks to unlock. Play in your browser.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://chay.devs.surf/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Perfect Pour">
+<meta property="og:title" content="Perfect Pour - Free One-Tap Tea Pouring Game">
+<meta property="og:description" content="Hold to pour. Let go on the gold line. Beat the global leaderboard.">
+<meta property="og:url" content="https://chay.devs.surf/">
+<meta property="og:image" content="https://chay.devs.surf/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Perfect Pour - Free One-Tap Tea Pouring Game">
+<meta name="twitter:description" content="Hold to pour. Let go on the gold line. Beat the global leaderboard.">
+<meta name="twitter:image" content="https://chay.devs.surf/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Perfect Pour","url":"https://chay.devs.surf/","description":"Hold to pour and let go on the gold line. Perfect Pour is a free one-button arcade game with daily challenges, a global leaderboard and new drinks to unlock. Play in your browser.","genre":["Arcade","Casual"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","inLanguage":"en","image":"https://chay.devs.surf/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Perfect Pour">
@@ -77,6 +92,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
       <input id="nick" maxlength="14" placeholder="Your name (for the leaderboard)" autocomplete="off">
       <p id="prof"></p>
       <div class="row"><button id="go">Play</button><button id="daily" class="alt">Daily challenge</button><button id="lbb" class="alt">Leaderboard</button><button id="share" class="alt" hidden>Share score</button></div>
+      <p style="font-size:13px;opacity:.7;margin:10px 0 0"><a href="privacy.html" style="color:inherit">Privacy</a></p>
     </div>
   </div>
 </div>
@@ -99,6 +115,9 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 var cv=document.getElementById('c'),ctx=cv.getContext('2d');
 var W=360,H=600,dpr=Math.min(window.devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;ctx.scale(dpr,dpr);
 var $=function(i){return document.getElementById(i)};
+var GA_ID='';
+(function(){if(!GA_ID)return;var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(g);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',GA_ID)})();
+function track(n,p){try{if(window.gtag)gtag('event',n,p||{})}catch(e){}}
 var scoreEl=$('score'),bestEl=$('best'),comboEl=$('combo'),toast=$('toast'),hint=$('hint'),panel=$('panel'),heartsEl=$('hearts'),
  title=$('title'),msg=$('msg'),sub=$('sub'),go=$('go'),share=$('share'),muteB=$('mute');
 var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -170,7 +189,7 @@ var HP='M12 21C5 15 1 11.5 1 7.2 1 4 3.4 2 6.2 2c2.3 0 4.2 1.3 5.8 3.5C13.6 3.3 
 function hud(){var h='';for(var i=0;i<Math.max(3,lives);i++)h+='<svg viewBox="0 0 24 23"><path d="'+HP+'" '+(i<lives?'fill="#ff7a8a"':'fill="none" stroke="#ff7a8a" stroke-width="2" opacity=".55"')+'/></svg>';heartsEl.innerHTML=h;comboEl.textContent=combo>1?'Combo ×'+combo:'';scoreEl.textContent=score}
 function newRound(){fill=0;target=.38+rnd()*.5;state='idle';bonus=level%5===0;memo=level%7===0;steadyNow=steady;steady=false;rt=0;banner=1.6;if(level>=10)ach('r10');
  hint.textContent=first?'Hold anywhere to pour':bonus?'Bonus round: double points':memo?'Memory round: the line fades':steadyNow?'Steady hand: slower pour':'Round '+level+'  ·  '+liq()[0];hud()}
-function start(d){daily=!!d;rnd=daily?rng(dayKey()):Math.random;AV=daily?4:Math.min(LQ.length,3+plv());steady=false;clearTimeout(timer);snd(false);score=0;combo=0;level=1;lives=3;perfects=0;bestCombo=0;parts=[];floats=[];first=true;
+function start(d){track('game_start',{mode:d?'daily':'normal'});daily=!!d;rnd=daily?rng(dayKey()):Math.random;AV=daily?4:Math.min(LQ.length,3+plv());steady=false;clearTimeout(timer);snd(false);score=0;combo=0;level=1;lives=3;perfects=0;bestCombo=0;parts=[];floats=[];first=true;
  panel.classList.add('hide');share.hidden=true;newRound();ac();sfx('start')}
 function press(){if(state==='idle'){state='pour';hint.textContent='';tm=0;first=false;snd(true)}}
 function release(){if(state==='pour'){snd(false);judge()}}
@@ -179,7 +198,7 @@ function over(t){state='over';shake=reduce?0:14;sfx('fail');buzz(120);
  if(score>best){best=score;bestEl.textContent=best;try{localStorage.setItem('pp-best',String(best))}catch(e){}}
  say(t,1000);hint.textContent='';
  var gain=Math.round(score/4)+perfects*5,l0=plv();PF.xp+=gain;PF.plays++;if(daily){var dk=dayKey();if(score>(PF.daily[dk]||0))PF.daily[dk]=score;ach('dly')}save();
- var l1=plv(),pl='+'+gain+' XP  ·  Level '+l1+(l1>l0&&LQ[2+l1]?'  ·  New drink: '+LQ[2+l1][0]:'')+(daily?'  ·  Daily best '+PF.daily[dayKey()]:'');lastPl=pl;lastRank='';submit();
+ var l1=plv(),pl='+'+gain+' XP  ·  Level '+l1+(l1>l0&&LQ[2+l1]?'  ·  New drink: '+LQ[2+l1][0]:'')+(daily?'  ·  Daily best '+PF.daily[dayKey()]:'');lastPl=pl;lastRank='';submit();track('game_over',{score:score,round:level,daily:daily?1:0});
  timer=setTimeout(function(){title.textContent='Game over';msg.textContent='Score '+score+'  ·  Round '+level;
   sub.textContent=rank()+'  ·  Perfects '+perfects+'  ·  Best combo ×'+bestCombo;go.textContent='Play again';$('prof').textContent=lastPl+lastRank;share.hidden=false;
   panel.classList.remove('hide');go.focus()},1100)}
@@ -269,14 +288,14 @@ function standalone(){return (window.matchMedia&&matchMedia('(display-mode: stan
 function snoozed(){try{return Date.now()<(+localStorage.getItem('pp-noinst')||0)}catch(e){return false}}
 function showInst(t,can){if(standalone()||snoozed())return;if(panel.classList.contains('hide')){setTimeout(function(){showInst(t,can)},5000);return}$('instT').textContent=t;$('instYes').hidden=!can;$('inst').hidden=false}
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();defer=e;setTimeout(function(){showInst('Install Perfect Pour as an app',true)},2500)});
-window.addEventListener('appinstalled',function(){$('inst').hidden=true;defer=null});
+window.addEventListener('appinstalled',function(){$('inst').hidden=true;defer=null;track('app_install')});
 $('instYes').addEventListener('click',function(){if(!defer)return;defer.prompt();defer.userChoice.then(function(){defer=null;$('inst').hidden=true})});
 $('instNo').addEventListener('click',function(){$('inst').hidden=true;try{localStorage.setItem('pp-noinst',String(Date.now()+7*864e5))}catch(e){}});
 if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone())setTimeout(function(){showInst('To install: tap Share, then Add to Home Screen',false)},3000);
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 loadSamples();showProf();$('nick').value=PF.name||'';
 $('nick').addEventListener('change',function(){PF.name=nm();save()});
-$('lbb').addEventListener('click',function(){$('lb').classList.remove('hide');lbLoad('all')});
+$('lbb').addEventListener('click',function(){$('lb').classList.remove('hide');lbLoad('all');track('leaderboard_open')});
 $('lbAll').addEventListener('click',function(){lbLoad('all')});
 $('lbDay').addEventListener('click',function(){lbLoad('day')});
 $('lbClose').addEventListener('click',function(){$('lb').classList.add('hide')});
